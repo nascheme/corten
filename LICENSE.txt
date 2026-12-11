@@ -1,4 +1,4 @@
-Corten Clojure
+Corten
 
 Licenses and third-party notices
 ================================

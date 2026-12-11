@@ -1,20 +1,21 @@
-# Corten Clojure
+# Corten
 
-An experimental **Clojure dialect compiled to native x86-64 code on Linux**,
-with a runtime and compiler written in Rust. No JVM, JavaScript engine, or
-Common Lisp installation is required.
+Corten is an experimental **Clojure-like language** with a compiler and runtime
+written in Rust. It compiles to native x86-64 machine code on Linux and requires
+no JVM, JavaScript engine, or Common Lisp installation.
 
-This branch started with a Rust port of the
+Corten's kernel grew out of a Rust port of the
 [Corman Lisp](https://github.com/nascheme/cormanlisp-rs) C++ kernel. The Common
-Lisp layer has since been removed. Corten Clojure builds on that kernel ancestry
-as a native Clojure system; its executable is `corten`.
+Lisp layer has since been removed. The executable is `corten`.
 
 The core library is adapted from
 [ClojureScript's self-hosted `cljs/core.cljs`](https://github.com/clojure/clojurescript):
-persistent collections, sequences, and protocols are implemented in Clojure,
-with Rust primitives replacing the JavaScript host. Other library code comes
-from Clojure, ClojureScript, and SCI. This is not the official Clojure or
-ClojureScript implementation, and it is not a drop-in replacement for either.
+it retains the upstream implementations of persistent collections, sequences,
+and protocols, with Rust primitives replacing the JavaScript host. Other library
+code comes from Clojure, ClojureScript, and SCI.
+
+Corten is an independent project. It is not endorsed by the Clojure or
+ClojureScript projects and is not a drop-in replacement for either.
 
 **Status:** a working, single-threaded system with a REPL, native compiler,
 garbage collector, and saved images. It runs substantial portions of the
@@ -33,10 +34,10 @@ From the repository root:
 ```sh
 cargo build --release
 
-# Bootstrap the Clojure library and save the resulting heap image.
+# Bootstrap the core library and save the resulting heap image.
 target/release/corten --boot clj/init.clj --save clj.img
 
-# Start the Clojure REPL.
+# Start the Corten REPL.
 target/release/corten --image clj.img
 
 # Evaluate forms without entering the REPL.
@@ -74,7 +75,7 @@ corten [--image IMG] [--disasm] [--boot FILE] [--load FILE]
 - `--disasm` dumps generated machine code.
 
 Options after `--image` are processed in order. Without an image or bootstrap,
-only the minimal kernel is available, not the full Clojure library. The REPL
+only the minimal kernel is available, not the full core library. The REPL
 supports `*1`, `*2`, `*3`, and `*e`.
 
 Images contain implementation-specific compiled code and heap objects, not
@@ -84,8 +85,8 @@ Only load trusted source and images.
 
 ## Implementation and language direction
 
-The compiler expands Clojure macros into an intermediate representation and
-emits x86-64 machine code using `iced-x86`. Functions support multiple arities,
+The compiler expands macros, lowers forms to an intermediate representation,
+and emits x86-64 machine code using `iced-x86`. Functions support multiple arities,
 variadic arguments, closures, `loop`/`recur`, and exceptions. Vars are mutable
 indirections, so redefining a function changes subsequent calls through its Var.
 
@@ -94,13 +95,11 @@ with conservative stack roots. ClojureScript's collection types and protocol
 implementations form the library base; the kernel also knows the collection
 layouts needed by the reader and bootstrap.
 
-The goal is **Clojure on its own native host**, with reader feature `:corten`.
-Language semantics aim to follow JVM Clojure where they do not depend on Java;
-host facilities live under `corten.*`, rather than promising JVM interop.
-JavaScript/Closure compatibility remains internally to support the ported
-ClojureScript library and is intended to shrink over time.
-
-The project and executable are Corten Clojure and `corten`, respectively.
+Corten aims to follow JVM Clojure semantics where they do not depend on Java.
+It has its own native host: host facilities live under `corten.*`, and reader
+conditionals can use the `:corten` feature. JavaScript/Closure compatibility
+remains internally to support the ported ClojureScript library and is intended
+to shrink over time.
 
 ### Available functionality
 
@@ -114,7 +113,7 @@ The project and executable are Corten Clojure and `corten`, respectively.
   BigInts, and `unchecked-*` operations wrap. Bit operations use 64-bit Longs.
 - Atoms, delays, volatiles, synchronous promises, and exception handling with
   `try`/`catch`/`finally` and `ex-info`.
-- Clojure characters, typed arrays, regexes, string/reader/writer facilities,
+- Characters, typed arrays, regexes, string/reader/writer facilities,
   console I/O, and file input.
 - Ported libraries including `clojure.string`, `set`, `walk`, `data`, `zip`,
   `template`, `edn`, `math`, and REPL helpers, plus `cljs.pprint` and portions
@@ -138,7 +137,7 @@ Major gaps and known differences include:
   in self-hosted ClojureScript-style `$macros` namespaces. Protocol reflection
   and `:extend-via-metadata` need work. `set!` of a Var outside `binding` can
   change its root, unlike JVM Clojure's binding restriction.
-- **Diagnostics:** proper Clojure stack traces and compiler source-location
+- **Diagnostics:** proper stack traces and compiler source-location
   reporting are missing. `clojure.stacktrace` prints errors and causes, not
   frames. Some kernel errors still have overly general types.
 - **Reader and compatibility controls:** `*data-readers*` is missing;
